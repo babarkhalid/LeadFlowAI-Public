@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LeadFlowAI.Api/LeadFlowAI.Api.csproj" />
+    <Project Path="src/LeadFlowAI.Blazor/LeadFlowAI.Blazor.csproj" />
+    <Project Path="src/LeadFlowAI.Infrastructure/LeadFlowAI.Infrastructure.csproj" />
+    <Project Path="src/LeadFlowAI.McpServer/LeadFlowAI.McpServer.csproj" />
+    <Project Path="src/LeadFlowAI.Shared/LeadFlowAI.Shared.csproj" />
+    <Project Path="src/LeadFlowAI.Website/LeadFlowAI.Website.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LeadFlowAI.Tests/LeadFlowAI.Tests.csproj" />
+  </Folder>
+</Solution>

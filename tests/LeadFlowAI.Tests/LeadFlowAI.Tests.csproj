@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\LeadFlowAI.Shared\LeadFlowAI.Shared.csproj" />
+    <ProjectReference Include="..\..\src\LeadFlowAI.Infrastructure\LeadFlowAI.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

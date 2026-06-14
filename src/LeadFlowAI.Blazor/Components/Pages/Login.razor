@@ -1,0 +1,60 @@
+@page "/login"
+@layout LeadFlowAI.Blazor.Components.Layout.EmptyLayout
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+
+<PageTitle>Login</PageTitle>
+
+<main class="login-page">
+    <section class="login-panel">
+        <h1 class="login-title"><span>USER</span> LOGIN</h1>
+        <div class="login-avatar" aria-hidden="true">
+            <div class="avatar-head"></div>
+            <div class="avatar-body"></div>
+        </div>
+
+        @if (HasError)
+        {
+            <div class="alert alert-danger">Invalid username or password.</div>
+        }
+
+        @if (LoggedOut)
+        {
+            <div class="alert alert-success">You have been signed out.</div>
+        }
+
+        <form method="post" action="/auth/login" class="login-form">
+            <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+
+            <label>
+                <span class="visually-hidden">Username</span>
+                <input name="userName" autocomplete="username" placeholder="Username" />
+            </label>
+
+            <label>
+                <span class="visually-hidden">Password</span>
+                <input name="password" type="password" autocomplete="current-password" placeholder="Password" />
+            </label>
+
+            <label class="remember-row">
+                <input type="checkbox" name="rememberMe" checked />
+                <span>Remember Me</span>
+            </label>
+
+            <button type="submit" class="login-button">Send</button>
+        </form>
+    </section>
+</main>
+
+@code {
+    private string ReturnUrl => QueryValue("returnUrl") ?? "/";
+    private bool HasError => string.Equals(QueryValue("error"), "1", StringComparison.Ordinal);
+    private bool LoggedOut => string.Equals(QueryValue("loggedOut"), "1", StringComparison.Ordinal);
+
+    private string? QueryValue(string key)
+    {
+        var uri = Navigation.ToAbsoluteUri(Navigation.Uri);
+        var query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(uri.Query);
+        return query.TryGetValue(key, out var value) ? value.ToString() : null;
+    }
+}

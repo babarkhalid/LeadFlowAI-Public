@@ -1,0 +1,86 @@
+@page "/failures"
+@using LeadFlowAI.Shared.Models
+@using LeadFlowAI.Shared.Services
+@inject ILeadRepository Repository
+
+<PageTitle>Failures</PageTitle>
+
+<h1>Failure Tracking</h1>
+
+@if (!string.IsNullOrWhiteSpace(_errorMessage))
+{
+    <div class="alert alert-danger">@_errorMessage</div>
+}
+else if (_notifications.Count == 0 && _failedWorkflows.Count == 0)
+{
+    <p>No failures have been recorded in the local store.</p>
+}
+else
+{
+    <h2>Notifications</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>Message</th>
+                <th>Status</th>
+                <th>Created</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var notification in _notifications)
+            {
+                <tr>
+                    <td>@notification.Type</td>
+                    <td>@notification.Message</td>
+                    <td>@notification.Status</td>
+                    <td>@notification.CreatedAt.LocalDateTime</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h2>Failed Workflows</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Workflow</th>
+                <th>Lead</th>
+                <th>Error</th>
+                <th>Started</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var workflow in _failedWorkflows)
+            {
+                <tr>
+                    <td>@workflow.WorkflowName</td>
+                    <td>@workflow.LeadId</td>
+                    <td>@workflow.ErrorMessage</td>
+                    <td>@workflow.StartedAt.LocalDateTime</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private IReadOnlyList<Notification> _notifications = [];
+    private IReadOnlyList<WorkflowExecution> _failedWorkflows = [];
+    private string _errorMessage = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _notifications = await Repository.GetNotificationsAsync();
+            _failedWorkflows = (await Repository.GetWorkflowExecutionsAsync())
+                .Where(item => item.Status == WorkflowStatus.Failed)
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Failure data could not be loaded. {ex.Message}";
+        }
+    }
+}

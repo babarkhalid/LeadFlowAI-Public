@@ -1,0 +1,122 @@
+.login-page {
+    align-items: center;
+    background:
+        radial-gradient(circle at center, rgba(255, 255, 255, .88), rgba(232, 226, 211, .82) 62%, #d8cfbb 100%);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    padding: clamp(1rem, 5vw, 4rem);
+}
+
+.login-panel {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    max-width: 300px;
+    text-align: center;
+    width: 100%;
+}
+
+.login-title {
+    color: #303030;
+    font-size: 1.65rem;
+    font-weight: 500;
+    letter-spacing: .02em;
+    margin: 0 0 1.5rem;
+}
+
+.login-title span {
+    color: #ff8800;
+}
+
+.login-avatar {
+    height: 68px;
+    margin: 0 auto 1.55rem;
+    position: relative;
+    width: 68px;
+}
+
+.avatar-head {
+    background: #303030;
+    border-radius: 50%;
+    height: 25px;
+    left: 21px;
+    position: absolute;
+    top: 0;
+    width: 25px;
+}
+
+.avatar-body {
+    background: #303030;
+    border-radius: 16px 16px 3px 3px;
+    bottom: 0;
+    height: 28px;
+    left: 6px;
+    position: absolute;
+    width: 56px;
+}
+
+.avatar-body::before {
+    background: #303030;
+    border-radius: 50% 50% 0 0;
+    content: "";
+    height: 28px;
+    left: 15px;
+    position: absolute;
+    top: -14px;
+    width: 26px;
+}
+
+.login-form {
+    display: grid;
+    gap: .65rem;
+}
+
+.login-form input:not([type="checkbox"]) {
+    background: #303030;
+    border: 0;
+    border-radius: 4px;
+    color: #ffffff;
+    font: inherit;
+    padding: .65rem .8rem;
+    width: 100%;
+}
+
+.login-form input::placeholder {
+    color: #9d9d9d;
+}
+
+.login-form input:not([type="checkbox"]):focus {
+    box-shadow: 0 0 0 3px rgba(255, 136, 0, .25);
+    outline: none;
+}
+
+.remember-row {
+    align-items: center;
+    color: #3e3e3e;
+    display: flex;
+    font-size: .9rem;
+    gap: .45rem;
+    justify-content: flex-start;
+    margin: .1rem 0 1.1rem;
+}
+
+.remember-row input {
+    accent-color: #303030;
+    height: 14px;
+    width: 14px;
+}
+
+.login-button {
+    background: #ff8800;
+    border: 0;
+    border-radius: 4px;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: .65rem 1rem;
+}
+
+.login-button:hover {
+    filter: brightness(1.06);
+}

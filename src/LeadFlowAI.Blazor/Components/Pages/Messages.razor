@@ -1,0 +1,65 @@
+@page "/messages"
+@using LeadFlowAI.Shared.Models
+@using LeadFlowAI.Shared.Services
+@inject ILeadRepository Repository
+
+<PageTitle>Messages</PageTitle>
+
+<h1>Messages</h1>
+
+@if (!string.IsNullOrWhiteSpace(_errorMessage))
+{
+    <div class="alert alert-danger">@_errorMessage</div>
+}
+else if (_messages.Count == 0)
+{
+    <p>No generated messages have been recorded yet.</p>
+}
+else
+{
+<table class="table">
+    <thead>
+        <tr>
+            <th>Lead</th>
+            <th>Channel</th>
+            <th>Status</th>
+            <th>Message</th>
+            <th>Sent</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var message in _messages)
+        {
+            <tr>
+                <td><a href="@($"/leads/{message.LeadId}")">@ShortId(message.LeadId)</a></td>
+                <td>@message.Channel</td>
+                <td>@message.Status</td>
+                <td>@message.MessageBody</td>
+                <td>@(message.SentAt?.LocalDateTime.ToString() ?? "-")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+}
+
+@code {
+    private IReadOnlyList<Message> _messages = [];
+    private string _errorMessage = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _messages = await Repository.GetMessagesAsync();
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Messages could not be loaded. {ex.Message}";
+        }
+    }
+
+    private static string ShortId(string id)
+    {
+        return id.Length <= 8 ? id : id[..8];
+    }
+}

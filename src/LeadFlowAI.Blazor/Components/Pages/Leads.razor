@@ -1,0 +1,205 @@
+@page "/leads"
+@rendermode InteractiveServer
+@using System.ComponentModel.DataAnnotations
+@using LeadFlowAI.Shared.Dtos
+@using LeadFlowAI.Shared.Models
+@using LeadFlowAI.Shared.Services
+@inject ILeadRepository Repository
+@inject ILeadWorkflowService WorkflowService
+
+<PageTitle>Leads</PageTitle>
+
+<h1>Lead Management</h1>
+
+@if (!string.IsNullOrWhiteSpace(_errorMessage))
+{
+    <div class="alert alert-danger">@_errorMessage</div>
+}
+
+<EditForm Model="_newLead" OnValidSubmit="CreateLeadAsync" FormName="create-lead">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="lead-form">
+        <label>
+            Full name
+            <InputText @bind-Value="_newLead.FullName" />
+        </label>
+        <label>
+            Email
+            <InputText @bind-Value="_newLead.Email" />
+        </label>
+        <label>
+            Phone
+            <InputText @bind-Value="_newLead.Phone" />
+        </label>
+        <label>
+            Company
+            <InputText @bind-Value="_newLead.Company" />
+        </label>
+        <label>
+            Source
+            <InputText @bind-Value="_newLead.LeadSource" />
+        </label>
+        <label class="span-2">
+            Inquiry
+            <InputTextArea @bind-Value="_newLead.Inquiry" />
+        </label>
+        <button type="submit" class="btn btn-primary">Create Lead</button>
+    </div>
+</EditForm>
+
+<div class="toolbar">
+    <input @bind="_search" @bind:event="oninput" placeholder="Search leads" />
+    <select @bind="_statusFilter">
+        <option value="">All statuses</option>
+        @foreach (var status in Enum.GetValues<LeadStatus>())
+        {
+            <option value="@status">@status</option>
+        }
+    </select>
+</div>
+
+@if (_leads.Count == 0)
+{
+    <p class="mt-4">No leads have been created yet.</p>
+}
+else
+{
+<table class="table mt-4">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Contact</th>
+            <th>Company</th>
+            <th>Source</th>
+            <th>Status</th>
+            <th>Score</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var lead in FilteredLeads)
+        {
+            <tr>
+                <td>
+                    <a href="@($"/leads/{lead.Id}")">@lead.FullName</a>
+                    <small>@lead.Inquiry</small>
+                </td>
+                <td>
+                    <div>@lead.Email</div>
+                    <small>@lead.Phone</small>
+                </td>
+                <td>@lead.Company</td>
+                <td>@lead.LeadSource</td>
+                <td><span class="status-badge">@lead.Status</span></td>
+                <td>@(lead.LeadScore?.ToString() ?? "-")</td>
+                <td class="action-row">
+                    <button class="btn btn-sm btn-outline-primary" @onclick="() => QualifyAsync(lead.Id)">Qualify</button>
+                    <button class="btn btn-sm btn-outline-secondary" @onclick="() => FollowUpAsync(lead.Id)">Follow Up</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+}
+
+@code {
+    private LeadForm _newLead = new();
+    private IReadOnlyList<Lead> _leads = [];
+    private string _search = string.Empty;
+    private string _statusFilter = string.Empty;
+    private string _errorMessage = string.Empty;
+
+    private IEnumerable<Lead> FilteredLeads => _leads.Where(lead =>
+        (string.IsNullOrWhiteSpace(_search)
+            || lead.FullName.Contains(_search, StringComparison.OrdinalIgnoreCase)
+            || lead.Email.Contains(_search, StringComparison.OrdinalIgnoreCase)
+            || lead.Company.Contains(_search, StringComparison.OrdinalIgnoreCase)
+            || lead.Inquiry.Contains(_search, StringComparison.OrdinalIgnoreCase))
+        && (string.IsNullOrWhiteSpace(_statusFilter) || lead.Status.ToString() == _statusFilter));
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadLeadsAsync();
+    }
+
+    private async Task CreateLeadAsync()
+    {
+        try
+        {
+            await Repository.CreateLeadAsync(new CreateLeadRequest(
+                _newLead.FullName,
+                _newLead.Email,
+                _newLead.Phone,
+                _newLead.Company,
+                _newLead.Inquiry,
+                _newLead.LeadSource));
+
+            _newLead = new LeadForm();
+            await LoadLeadsAsync();
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Lead could not be created. {ex.Message}";
+        }
+    }
+
+    private async Task QualifyAsync(string leadId)
+    {
+        try
+        {
+            await WorkflowService.RunLeadQualificationAsync(leadId);
+            await LoadLeadsAsync();
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Lead qualification failed. {ex.Message}";
+        }
+    }
+
+    private async Task FollowUpAsync(string leadId)
+    {
+        try
+        {
+            await WorkflowService.RunFollowUpGenerationAsync(leadId);
+            await LoadLeadsAsync();
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Follow-up generation failed. {ex.Message}";
+        }
+    }
+
+    private async Task LoadLeadsAsync()
+    {
+        try
+        {
+            _errorMessage = string.Empty;
+            _leads = await Repository.GetLeadsAsync();
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Leads could not be loaded. {ex.Message}";
+        }
+    }
+
+    private sealed class LeadForm
+    {
+        [Required]
+        public string FullName { get; set; } = string.Empty;
+
+        [Required]
+        [EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        public string Phone { get; set; } = string.Empty;
+
+        public string Company { get; set; } = string.Empty;
+
+        public string LeadSource { get; set; } = "Manual";
+
+        [Required]
+        public string Inquiry { get; set; } = string.Empty;
+    }
+}

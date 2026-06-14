@@ -1,0 +1,39 @@
+@LeadFlowAI.Api_HostAddress = http://localhost:5262
+@LeadFlowAI.ApiKey = replace-with-your-api-key
+
+GET {{LeadFlowAI.Api_HostAddress}}/api/v1/leads
+Accept: application/json
+X-LeadFlowAI-Key: {{LeadFlowAI.ApiKey}}
+
+###
+
+GET {{LeadFlowAI.Api_HostAddress}}/api/v1/operations/metrics
+Accept: application/json
+X-LeadFlowAI-Key: {{LeadFlowAI.ApiKey}}
+
+###
+
+GET {{LeadFlowAI.Api_HostAddress}}/api/v1/operations/workflows
+Accept: application/json
+X-LeadFlowAI-Key: {{LeadFlowAI.ApiKey}}
+
+###
+
+GET {{LeadFlowAI.Api_HostAddress}}/api/v1/operations/ai-logs
+Accept: application/json
+X-LeadFlowAI-Key: {{LeadFlowAI.ApiKey}}
+
+###
+
+POST {{LeadFlowAI.Api_HostAddress}}/api/v1/leads
+Content-Type: application/json
+X-LeadFlowAI-Key: {{LeadFlowAI.ApiKey}}
+
+{
+  "fullName": "Sample Lead",
+  "email": "sample@example.com",
+  "phone": "+1 555 0100",
+  "company": "Sample Company",
+  "inquiry": "We need automation for lead qualification.",
+  "leadSource": "Manual"
+}

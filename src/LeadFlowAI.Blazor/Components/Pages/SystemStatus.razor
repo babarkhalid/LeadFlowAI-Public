@@ -1,0 +1,58 @@
+@page "/system-status"
+@inject IConfiguration Configuration
+
+<PageTitle>System Status</PageTitle>
+
+<h1>System Status</h1>
+
+<div class="detail-grid">
+    <section>
+        <h2>Storage</h2>
+        <dl class="details-list">
+            <dt>Provider</dt>
+            <dd>@ValueOrMissing(Configuration["Storage:Provider"])</dd>
+            <dt>Airtable Base</dt>
+            <dd>@Masked(Configuration["Airtable:BaseId"])</dd>
+            <dt>Airtable Token</dt>
+            <dd>@SecretStatus(Configuration["Airtable:ApiKey"])</dd>
+        </dl>
+    </section>
+
+    <section>
+        <h2>AI</h2>
+        <dl class="details-list">
+            <dt>Provider</dt>
+            <dd>@ValueOrMissing(Configuration["AI:Provider"])</dd>
+            <dt>Claude Model</dt>
+            <dd>@ValueOrMissing(Configuration["Claude:Model"])</dd>
+            <dt>Claude Key</dt>
+            <dd>@SecretStatus(Configuration["Claude:ApiKey"])</dd>
+        </dl>
+    </section>
+</div>
+
+<p class="text-muted">
+    Secrets are intentionally masked. If the portal shows local sample data, confirm these settings exist for the portal IIS site or app pool.
+</p>
+
+@code {
+    private static string ValueOrMissing(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "Missing" : value;
+    }
+
+    private static string SecretStatus(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? "Missing" : "Configured";
+    }
+
+    private static string Masked(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return "Missing";
+        }
+
+        return value.Length <= 6 ? "Configured" : $"{value[..3]}...{value[^3..]}";
+    }
+}

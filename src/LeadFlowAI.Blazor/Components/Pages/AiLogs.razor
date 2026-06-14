@@ -1,0 +1,67 @@
+@page "/ai-logs"
+@using LeadFlowAI.Shared.Models
+@using LeadFlowAI.Shared.Services
+@inject ILeadRepository Repository
+
+<PageTitle>AI Logs</PageTitle>
+
+<h1>AI Logs</h1>
+
+@if (!string.IsNullOrWhiteSpace(_errorMessage))
+{
+    <div class="alert alert-danger">@_errorMessage</div>
+}
+else if (_logs.Count == 0)
+{
+    <p>No AI logs have been recorded yet.</p>
+}
+else
+{
+<table class="table">
+    <thead>
+        <tr>
+            <th>Lead</th>
+            <th>Provider</th>
+            <th>Model</th>
+            <th>Prompt</th>
+            <th>Response</th>
+            <th>Created</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var log in _logs)
+        {
+            <tr>
+                <td><a href="@($"/leads/{log.LeadId}")">@ShortId(log.LeadId)</a></td>
+                <td>@log.Provider</td>
+                <td>@log.Model</td>
+                <td>@log.Prompt</td>
+                <td>@log.Response</td>
+                <td>@log.CreatedAt.LocalDateTime</td>
+            </tr>
+        }
+    </tbody>
+</table>
+}
+
+@code {
+    private IReadOnlyList<AiLog> _logs = [];
+    private string _errorMessage = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _logs = await Repository.GetAiLogsAsync();
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"AI logs could not be loaded. {ex.Message}";
+        }
+    }
+
+    private static string ShortId(string id)
+    {
+        return id.Length <= 8 ? id : id[..8];
+    }
+}

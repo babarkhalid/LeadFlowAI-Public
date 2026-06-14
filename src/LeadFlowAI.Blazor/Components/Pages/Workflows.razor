@@ -1,0 +1,62 @@
+@page "/workflows"
+@using LeadFlowAI.Shared.Models
+@using LeadFlowAI.Shared.Services
+@inject ILeadRepository Repository
+
+<PageTitle>Workflows</PageTitle>
+
+<h1>Workflow Monitoring</h1>
+
+@if (!string.IsNullOrWhiteSpace(_errorMessage))
+{
+    <div class="alert alert-danger">@_errorMessage</div>
+}
+else if (_executions.Count == 0)
+{
+    <p>No workflow executions have been recorded yet.</p>
+}
+else
+{
+<table class="table">
+    <thead>
+        <tr>
+            <th>Workflow</th>
+            <th>Lead</th>
+            <th>Started</th>
+            <th>Status</th>
+            <th>Duration</th>
+            <th>Error</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var execution in _executions)
+        {
+            <tr>
+                <td>@execution.WorkflowName</td>
+                <td>@execution.LeadId</td>
+                <td>@execution.StartedAt.LocalDateTime</td>
+                <td>@execution.Status</td>
+                <td>@(execution.DurationSeconds?.ToString("0.0") ?? "-")s</td>
+                <td>@execution.ErrorMessage</td>
+            </tr>
+        }
+    </tbody>
+</table>
+}
+
+@code {
+    private IReadOnlyList<WorkflowExecution> _executions = [];
+    private string _errorMessage = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _executions = await Repository.GetWorkflowExecutionsAsync();
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Workflow data could not be loaded. {ex.Message}";
+        }
+    }
+}

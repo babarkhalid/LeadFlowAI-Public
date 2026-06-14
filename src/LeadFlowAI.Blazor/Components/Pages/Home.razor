@@ -1,0 +1,96 @@
+@page "/"
+@using LeadFlowAI.Shared.Dtos
+@using LeadFlowAI.Shared.Models
+@using LeadFlowAI.Shared.Services
+@inject ILeadRepository Repository
+
+<PageTitle>LeadFlowAI Dashboard</PageTitle>
+
+<h1>LeadFlowAI</h1>
+
+<p class="lead">Operational dashboard for lead qualification, workflow automation, and AI-assisted follow-up.</p>
+
+@if (_metrics is null)
+{
+    @if (!string.IsNullOrWhiteSpace(_errorMessage))
+    {
+        <div class="alert alert-danger">@_errorMessage</div>
+    }
+    else
+    {
+        <p>Loading dashboard...</p>
+    }
+}
+else
+{
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <span>Total Leads</span>
+            <strong>@_metrics.TotalLeads</strong>
+        </div>
+        <div class="metric-card">
+            <span>Qualified</span>
+            <strong>@_metrics.QualifiedLeads</strong>
+        </div>
+        <div class="metric-card">
+            <span>Converted</span>
+            <strong>@_metrics.ConvertedLeads</strong>
+        </div>
+        <div class="metric-card">
+            <span>Conversion Rate</span>
+            <strong>@_metrics.ConversionRate%</strong>
+        </div>
+        <div class="metric-card">
+            <span>Failed Workflows</span>
+            <strong>@_metrics.FailedWorkflows</strong>
+        </div>
+        <div class="metric-card">
+            <span>AI Requests</span>
+            <strong>@(_metrics.OpenAiRequests + _metrics.ClaudeRequests)</strong>
+        </div>
+    </div>
+
+    <h2>Recent Leads</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Company</th>
+                <th>Status</th>
+                <th>Score</th>
+                <th>Recommended Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var lead in _leads)
+            {
+                <tr>
+                    <td><a href="@($"/leads/{lead.Id}")">@lead.FullName</a></td>
+                    <td>@lead.Company</td>
+                    <td><span class="status-badge">@lead.Status</span></td>
+                    <td>@(lead.LeadScore?.ToString() ?? "-")</td>
+                    <td>@lead.RecommendedAction</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private DashboardMetrics? _metrics;
+    private IReadOnlyList<Lead> _leads = [];
+    private string _errorMessage = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _metrics = await Repository.GetDashboardMetricsAsync();
+            _leads = await Repository.GetLeadsAsync();
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Dashboard data could not be loaded. {ex.Message}";
+        }
+    }
+}

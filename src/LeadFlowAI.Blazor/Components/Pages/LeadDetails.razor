@@ -1,0 +1,138 @@
+@page "/leads/{LeadId}"
+@rendermode InteractiveServer
+@using LeadFlowAI.Shared.Models
+@using LeadFlowAI.Shared.Services
+@inject ILeadRepository Repository
+@inject ILeadWorkflowService WorkflowService
+
+<PageTitle>Lead Details</PageTitle>
+
+@if (_lead is null)
+{
+    <h1>Lead not found</h1>
+    <p>The selected lead does not exist in the current local store.</p>
+}
+else
+{
+    <div class="page-heading">
+        <div>
+            <h1>@_lead.FullName</h1>
+            <p class="lead">@_lead.Company · @_lead.Email · @_lead.Phone</p>
+        </div>
+        <div class="action-row">
+            <button class="btn btn-primary" @onclick="QualifyAsync">Qualify</button>
+            <button class="btn btn-outline-secondary" @onclick="FollowUpAsync">Generate Follow-Up</button>
+        </div>
+    </div>
+
+    <div class="detail-grid">
+        <section>
+            <h2>Lead Profile</h2>
+            <dl class="details-list">
+                <dt>Status</dt>
+                <dd><span class="status-badge">@_lead.Status</span></dd>
+                <dt>Score</dt>
+                <dd>@(_lead.LeadScore?.ToString() ?? "-")</dd>
+                <dt>Source</dt>
+                <dd>@_lead.LeadSource</dd>
+                <dt>Created</dt>
+                <dd>@_lead.CreatedOn.LocalDateTime</dd>
+            </dl>
+        </section>
+
+        <section>
+            <h2>Inquiry</h2>
+            <p>@_lead.Inquiry</p>
+        </section>
+
+        <section>
+            <h2>AI Summary</h2>
+            <p>@(string.IsNullOrWhiteSpace(_lead.AiSummary) ? "No qualification summary yet." : _lead.AiSummary)</p>
+        </section>
+
+        <section>
+            <h2>Recommended Action</h2>
+            <p>@(string.IsNullOrWhiteSpace(_lead.RecommendedAction) ? "No recommendation yet." : _lead.RecommendedAction)</p>
+        </section>
+    </div>
+
+    <h2>Generated Messages</h2>
+    <div class="stack">
+        @foreach (var message in _messages)
+        {
+            <article class="activity-item">
+                <strong>@message.Channel · @message.Status</strong>
+                <p>@message.MessageBody</p>
+            </article>
+        }
+    </div>
+
+    <h2>Workflow History</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Workflow</th>
+                <th>Status</th>
+                <th>Started</th>
+                <th>Duration</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var execution in _workflows)
+            {
+                <tr>
+                    <td>@execution.WorkflowName</td>
+                    <td>@execution.Status</td>
+                    <td>@execution.StartedAt.LocalDateTime</td>
+                    <td>@(execution.DurationSeconds?.ToString("0.0") ?? "-")s</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h2>AI Logs</h2>
+    <div class="stack">
+        @foreach (var log in _aiLogs)
+        {
+            <article class="activity-item">
+                <strong>@log.Provider · @log.Model</strong>
+                <p>@log.Response</p>
+            </article>
+        }
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string LeadId { get; set; } = string.Empty;
+
+    private Lead? _lead;
+    private IReadOnlyList<Message> _messages = [];
+    private IReadOnlyList<WorkflowExecution> _workflows = [];
+    private IReadOnlyList<AiLog> _aiLogs = [];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task QualifyAsync()
+    {
+        await WorkflowService.RunLeadQualificationAsync(LeadId);
+        await LoadAsync();
+    }
+
+    private async Task FollowUpAsync()
+    {
+        await WorkflowService.RunFollowUpGenerationAsync(LeadId);
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _lead = await Repository.GetLeadAsync(LeadId);
+        _messages = (await Repository.GetMessagesAsync()).Where(item => item.LeadId == LeadId).ToList();
+        _workflows = (await Repository.GetWorkflowExecutionsAsync()).Where(item => item.LeadId == LeadId).ToList();
+        _aiLogs = (await Repository.GetAiLogsAsync()).Where(item => item.LeadId == LeadId).ToList();
+    }
+}
